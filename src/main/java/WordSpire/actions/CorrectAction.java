@@ -22,7 +22,8 @@ public class CorrectAction extends AbstractGameAction {
     private final LexiconEnum lexicon;
     private final QuizRelic quizRelic;
     public CorrectAction(String target, QuizRelic quizRelic) {
-        String[] tmp = target.split("_");
+        int lastIdx = target.lastIndexOf('_'); // 找到最后一个下划线的位置
+        String[] tmp = {target.substring(0, lastIdx), target.substring(lastIdx + 1)}; // 手动切成两半放进数组
         this.target_id = Integer.parseInt(tmp[1]);
         String key = tmp[0].substring(WordSpireInitializer.JSON_MOD_KEY.length());
         this.lexicon = LexiconEnum.valueOf(key);
