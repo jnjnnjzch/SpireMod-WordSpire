@@ -173,7 +173,8 @@ public class AnkiPackageLoader {
 
     private static boolean isAudioFile(String name) {
         String lower = name.toLowerCase();
-        return lower.endsWith(".mp3") || lower.endsWith(".ogg") || lower.endsWith(".wav");
+        return lower.endsWith(".mp3") || lower.endsWith(".ogg") || lower.endsWith(".wav")
+                || lower.endsWith(".aac");
     }
 
     private static String extractSoundFileName(String text) {

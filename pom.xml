@@ -6,7 +6,7 @@
 
     <groupId>jnjnnj</groupId>
     <artifactId>WordSpire</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0.4</version>
     <packaging>jar</packaging>
     <name>WordSpire</name>
     <description>Add voice and anki support for CET46InSpire!</description>
@@ -20,6 +20,17 @@
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>com.tianscar.javasound</groupId>
+            <artifactId>jaad</artifactId>
+            <version>0.9.4</version>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.megacrit.cardcrawl</groupId>
             <artifactId>slaythespire</artifactId>
@@ -105,7 +116,21 @@
                             <goal>shade</goal>
                         </goals>
                         <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <relocations>
+                                <relocation>
+                                    <pattern>net.sourceforge.jaad</pattern>
+                                    <shadedPattern>WordSpire.internal.jaad</shadedPattern>
+                                </relocation>
+                            </relocations>
                             <filters>
+                                <!-- Use JAAD directly without registering a JVM-wide audio reader. -->
+                                <filter>
+                                    <artifact>com.tianscar.javasound:jaad</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/services/javax.sound.sampled.spi.AudioFileReader</exclude>
+                                    </excludes>
+                                </filter>
                                 <filter>
                                     <artifact>*:*</artifact>
                                     <excludes>

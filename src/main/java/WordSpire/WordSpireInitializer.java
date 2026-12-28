@@ -7,16 +7,23 @@ import basemod.devcommands.ConsoleCommand;
 import basemod.helpers.RelicType;
 import basemod.interfaces.EditRelicsSubscriber;
 import basemod.interfaces.EditStringsSubscriber;
+import basemod.interfaces.PostBattleSubscriber;
+import basemod.interfaces.PostDeathSubscriber;
+import basemod.interfaces.PostDungeonInitializeSubscriber;
 import basemod.interfaces.PostInitializeSubscriber;
+import basemod.interfaces.PostUpdateSubscriber;
+import basemod.interfaces.PreStartGameSubscriber;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.evacipated.cardcrawl.modthespire.lib.SpireConfig;
 import com.evacipated.cardcrawl.modthespire.lib.SpireInitializer;
 import com.google.gson.Gson;
+import com.megacrit.cardcrawl.core.CardCrawlGame;
 import com.megacrit.cardcrawl.core.Settings;
 import com.megacrit.cardcrawl.localization.*;
 import com.megacrit.cardcrawl.relics.AbstractRelic;
+import com.megacrit.cardcrawl.rooms.AbstractRoom;
 import com.megacrit.cardcrawl.unlock.UnlockTracker;
 
 import WordSpire.events.CallOfCETEvent.BookEnum;
@@ -24,6 +31,7 @@ import WordSpire.helpers.AnkiPackageLoader;
 import WordSpire.helpers.BookConfig;
 import WordSpire.helpers.ImageElements;
 import WordSpire.helpers.QuizCommand;
+import WordSpire.helpers.WordAudioPlayer;
 import WordSpire.helpers.BookConfig.LexiconEnum;
 import WordSpire.relics.BuildQuizDataRequest;
 import WordSpire.relics.JLPTRelic;
@@ -44,11 +52,18 @@ import java.io.IOException;
 public class WordSpireInitializer implements
         EditRelicsSubscriber,
         EditStringsSubscriber,
-        PostInitializeSubscriber {
+        PostBattleSubscriber,
+        PostDeathSubscriber,
+        PostDungeonInitializeSubscriber,
+        PostInitializeSubscriber,
+        PostUpdateSubscriber,
+        PreStartGameSubscriber {
     private static final Logger logger = LogManager.getLogger(WordSpireInitializer.class.getName());
     public static String MOD_ID = "WordSpire";  //MOD_ID必须与ModTheSpire.json中的一致
     public static String JSON_MOD_KEY = "CET46:";
     private ModPanel settingsPanel = null;
+    private boolean wasInRun;
+    private boolean wasStartingOver;
     
     // 外部词库的存放路径
     public static final String USER_DICT_PATH = "mods/WordSpire/";
@@ -179,6 +194,40 @@ public class WordSpireInitializer implements
 
     public static void initialize() {
         new  WordSpireInitializer();
+    }
+
+    @Override
+    public void receivePostBattle(AbstractRoom room) {
+        WordAudioPlayer.stop();
+    }
+
+    @Override
+    public void receivePostDeath() {
+        WordAudioPlayer.stop();
+    }
+
+    @Override
+    public void receivePreStartGame() {
+        WordAudioPlayer.stop();
+    }
+
+    @Override
+    public void receivePostDungeonInitialize() {
+        WordAudioPlayer.stop();
+    }
+
+    @Override
+    public void receivePostUpdate() {
+        CardCrawlGame.GameMode mode = CardCrawlGame.mode;
+        boolean inRun = mode == CardCrawlGame.GameMode.GAMEPLAY
+                || mode == CardCrawlGame.GameMode.DUNGEON_TRANSITION;
+        boolean startingOver = CardCrawlGame.startOver;
+        // 返回主菜单的淡出开始时，游戏模式可能仍处于局内。
+        if (wasInRun && (!inRun || (startingOver && !wasStartingOver))) {
+            WordAudioPlayer.stop();
+        }
+        wasInRun = inRun;
+        wasStartingOver = startingOver;
     }
 
     @Override
