@@ -74,6 +74,7 @@ public class ModConfigPanel extends ModPanel {
     public static boolean casualMode = false;
     public static boolean ignoreCheck = false;
     public static boolean showLexicon = true;
+    public static boolean closeQuizByOutsideClick = false;
     public static int maxAnsNum = 3;
     public static boolean loadJLPT = true;
     public static boolean loadCET = true;
@@ -86,7 +87,7 @@ public class ModConfigPanel extends ModPanel {
     static {
         pages = new ArrayList<>();
         // Page 0: General Settings
-        pages.add(Arrays.asList("darkMode", "pureFont", "fastMode", "casualMode", "ignoreCheck", "showLexicon", "maxAnsNum"));
+        pages.add(Arrays.asList("darkMode", "pureFont", "fastMode", "casualMode", "ignoreCheck", "showLexicon", "closeQuizByOutsideClick", "maxAnsNum"));
         // Page 1: Relic/Book Settings (Initial)
         List<String> page2 = new ArrayList<>();
         page2.add("loadCET");

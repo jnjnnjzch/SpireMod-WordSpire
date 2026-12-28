@@ -111,7 +111,14 @@ public abstract class QuizRelic extends AbstractRelic implements ClickableRelic 
         } else {
             this.counter = 0;
         }
-        this.autoUseCard();
+        if (!isPerfect && AbstractPlayerPatch.c != null
+                && AbstractPlayerPatch.c.type == AbstractCard.CardType.POWER) {
+            AbstractDungeon.player.loseEnergy(1);
+            AbstractPlayerPatch.clearPendingCard();
+            this.quizzed = false;
+        } else {
+            this.autoUseCard();
+        }
         if (AbstractDungeon.player.hasPower(PerfectAnsPower.POWER_ID)) {
             AbstractDungeon.player.getPower(PerfectAnsPower.POWER_ID).updateDescription();
         }
@@ -120,10 +127,11 @@ public abstract class QuizRelic extends AbstractRelic implements ClickableRelic 
     private void autoUseCard() {
         if (AbstractPlayerPatch.c == null) {
             logger.info("No card data. Quiz from console?");
+            AbstractPlayerPatch.clearPendingCard();
             return;
         }
         AbstractPlayerPatch.p.useCard(AbstractPlayerPatch.c, AbstractPlayerPatch.m, AbstractPlayerPatch.energy);
-        AbstractPlayerPatch.c = null;
+        AbstractPlayerPatch.clearPendingCard();
 
     }
 

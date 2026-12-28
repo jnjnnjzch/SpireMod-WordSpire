@@ -1,5 +1,6 @@
 package WordSpire.ui;
 
+import basemod.BaseMod;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -119,6 +120,15 @@ public class WordButton extends UIButton {
 
     @Override
     public void buttonClicked() {
+        QuizScreen quizScreen = (QuizScreen) BaseMod.getCustomScreen(QuizScreen.Enum.WORD_SCREEN);
+        if (this.lastClickWasMouse) {
+            if (quizScreen.isMouseDoubleClick(this)) {
+                quizScreen.checkAns();
+                return;
+            }
+        } else {
+            quizScreen.clearMouseDoubleClickState();
+        }
         if (!this.lockGlowState) {
             this.glowing = !this.glowing;
         }
