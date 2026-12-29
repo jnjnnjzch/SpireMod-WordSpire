@@ -8,6 +8,7 @@ import basemod.helpers.RelicType;
 import basemod.interfaces.EditRelicsSubscriber;
 import basemod.interfaces.EditStringsSubscriber;
 import basemod.interfaces.PostInitializeSubscriber;
+import basemod.interfaces.PreStartGameSubscriber;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
@@ -24,6 +25,7 @@ import WordSpire.helpers.AnkiPackageLoader;
 import WordSpire.helpers.BookConfig;
 import WordSpire.helpers.ImageElements;
 import WordSpire.helpers.QuizCommand;
+import WordSpire.helpers.WordAudioPlayer;
 import WordSpire.helpers.BookConfig.LexiconEnum;
 import WordSpire.relics.BuildQuizDataRequest;
 import WordSpire.relics.JLPTRelic;
@@ -44,7 +46,8 @@ import java.io.IOException;
 public class WordSpireInitializer implements
         EditRelicsSubscriber,
         EditStringsSubscriber,
-        PostInitializeSubscriber {
+        PostInitializeSubscriber,
+        PreStartGameSubscriber {
     private static final Logger logger = LogManager.getLogger(WordSpireInitializer.class.getName());
     public static String MOD_ID = "WordSpire";  //MOD_ID必须与ModTheSpire.json中的一致
     public static String JSON_MOD_KEY = "CET46:";
@@ -179,6 +182,11 @@ public class WordSpireInitializer implements
 
     public static void initialize() {
         new  WordSpireInitializer();
+    }
+
+    @Override
+    public void receivePreStartGame() {
+        WordAudioPlayer.stop();
     }
 
     @Override
