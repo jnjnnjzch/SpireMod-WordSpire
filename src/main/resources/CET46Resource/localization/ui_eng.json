@@ -24,6 +24,7 @@
             "casualMode": "Casual mode (min score of 1, enjoy the game)",
             "ignoreCheck": "Ignore check (Close panel directly without showing score)",
             "showLexicon": "Show lexicon on quiz panel",
+            "closeQuizByOutsideClick": "Close quiz by clicking outside options after checking",
             "maxAnsNum": "Max number of right answer(s)",
             "loadCET": "Load CET lexicons (restart game to apply)",
             "loadJLPT": "Load JLPT lexicons (restart game to apply)",

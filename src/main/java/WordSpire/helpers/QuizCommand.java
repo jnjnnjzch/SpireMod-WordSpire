@@ -126,6 +126,7 @@ public class QuizCommand extends ConsoleCommand {
         }
         QuizAction.QuizData quizData = ((QuizRelic) relic).buildQuizData(BuildQuizDataRequest.Factory.fromTargetIndex(lexicon, id));
         logger.info("quizData = {}", quizData);
+        WordAudioPlayer.stop();
         BaseMod.openCustomScreen(QuizScreen.Enum.WORD_SCREEN, quizData.getShow(), lexicon.name(),
                 quizData.getCorrectOptions(), quizData.getAllOptions(), quizData.getWordUiStringsId(), false);
     }

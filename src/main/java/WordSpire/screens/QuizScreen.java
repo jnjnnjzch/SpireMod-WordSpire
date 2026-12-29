@@ -14,9 +14,11 @@ import com.megacrit.cardcrawl.helpers.FontHelper;
 import com.megacrit.cardcrawl.helpers.Hitbox; // 导入Hitbox
 import com.megacrit.cardcrawl.helpers.controller.CInputHelper; // 必须是 controller
 import com.megacrit.cardcrawl.helpers.controller.CInputActionSet;
+import com.megacrit.cardcrawl.helpers.input.InputHelper;
 import com.megacrit.cardcrawl.localization.UIStrings;
 import com.megacrit.cardcrawl.relics.AbstractRelic;
 import com.megacrit.cardcrawl.rooms.AbstractRoom;
+import com.badlogic.gdx.utils.TimeUtils;
 
 import WordSpire.helpers.CNFontHelper;
 import WordSpire.helpers.ImageElements;
@@ -79,6 +81,9 @@ public class QuizScreen extends CustomScreen {
     private BitmapFont titleFont = CNFontHelper.charTitleFont;
     private BitmapFont descFont = CNFontHelper.charDescFont;
     private int selectionIndex = -1; // 手柄导航索引
+    private static final long MOUSE_DOUBLE_CLICK_INTERVAL_MS = 300L;
+    private WordButton lastMouseClickedButton;
+    private long lastMouseClickTime;
     public QuizScreen() {
         this.checkButton = new CheckButton(BOTTOM_BUT_X,FRAME_Y + BOTTOM_BUT_Y);
         this.checkButton.attached = true;
@@ -131,6 +136,7 @@ public class QuizScreen extends CustomScreen {
 
     @Override
     public void reopen() {
+        this.clearMouseDoubleClickState();
         AbstractDungeon.isScreenUp = true;
         AbstractDungeon.screen = curScreen();
         AbstractDungeon.overlayMenu.proceedButton.hide();
@@ -217,6 +223,29 @@ public class QuizScreen extends CustomScreen {
                 w.attachedRelUpdate(FRAME_Y + this.delta_y);
             }
         }
+        this.handleOutsideOptionClick();
+    }
+
+    private void handleOutsideOptionClick() {
+        if (!ModConfigPanel.closeQuizByOutsideClick || !this.ans_checked || !InputHelper.justClickedLeft) {
+            return;
+        }
+
+        float frameBottom = FRAME_Y + this.delta_y;
+        boolean clickInsideFrame = InputHelper.mX >= FRAME_X && InputHelper.mX <= FRAME_X + FRAME_WIDTH
+                && InputHelper.mY >= frameBottom && InputHelper.mY <= frameBottom + FRAME_HEIGHT;
+        if (!clickInsideFrame) {
+            return;
+        }
+
+        for (WordButton wordButton : this.wordButtons) {
+            if (!wordButton.isHidden && wordButton.hb.hovered) {
+                return;
+            }
+        }
+
+        InputHelper.justClickedLeft = false;
+        this.returnButton.buttonClicked();
     }
 
     // 手柄逻辑
@@ -440,6 +469,7 @@ public class QuizScreen extends CustomScreen {
     }
 
     public void checkAns() {
+        this.clearMouseDoubleClickState();
         if (this.ans_checked) {
             return;
         }
@@ -476,6 +506,25 @@ public class QuizScreen extends CustomScreen {
         } else {
             this.returnButton.showInstantly(TEXT[1]);
         }
+    }
+
+    public boolean isMouseDoubleClick(WordButton button) {
+        if (this.ans_checked || this.right_ans_list == null || this.right_ans_list.size() != 1) {
+            this.clearMouseDoubleClickState();
+            return false;
+        }
+
+        long currentTime = TimeUtils.millis();
+        boolean isDoubleClick = this.lastMouseClickedButton == button
+                && currentTime - this.lastMouseClickTime <= MOUSE_DOUBLE_CLICK_INTERVAL_MS;
+        this.lastMouseClickedButton = button;
+        this.lastMouseClickTime = currentTime;
+        return isDoubleClick;
+    }
+
+    public void clearMouseDoubleClickState() {
+        this.lastMouseClickedButton = null;
+        this.lastMouseClickTime = 0L;
     }
 
     public void getScore() {

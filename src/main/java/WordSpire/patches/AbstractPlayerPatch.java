@@ -18,6 +18,13 @@ public class AbstractPlayerPatch {
     public static AbstractCard c = null;
     public static int energy = 0;
 
+    public static void clearPendingCard() {
+        p = null;
+        m = null;
+        c = null;
+        energy = 0;
+    }
+
     /**
      * 这个部分在玩家须接受测验时会终止打出卡牌, 卡牌只有在玩家接受测验后才能打出
      */

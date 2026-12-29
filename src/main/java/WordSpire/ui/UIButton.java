@@ -33,6 +33,7 @@ public class UIButton {
     private final float height;
     public Hitbox hb;
     public BitmapFont defaultFont = FontHelper.buttonLabelFont;
+    protected boolean lastClickWasMouse = false;
 
     public UIButton(float pos_x, float pos_y, float hitbox_w, float hitbox_h, Color fontColor, float font_x, float font_y) {
         this.pos_x = pos_x;
@@ -56,6 +57,7 @@ public class UIButton {
         if (this.isHidden) {
             return;
         }
+        this.lastClickWasMouse = false;
         this.hb.update();
 
         // 手柄点击反馈 (直接播放音效，不修改 clickStarted 以保持高亮)
@@ -74,8 +76,10 @@ public class UIButton {
         if (this.hb.clicked || isControllerSelect || ((InputHelper.pressedEscape || CInputActionSet.cancel.isJustPressed()) && this.current_y != hide_y)) {
             AbstractDungeon.screenSwap = false;
             InputHelper.pressedEscape = false;
+            this.lastClickWasMouse = this.hb.clicked;
             this.hb.clicked = false;
             this.buttonClicked();
+            this.lastClickWasMouse = false;
         }
 
         if (this.attached) {

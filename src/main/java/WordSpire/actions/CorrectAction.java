@@ -8,6 +8,7 @@ import com.megacrit.cardcrawl.core.Settings;
 import WordSpire.WordSpireInitializer;
 import WordSpire.actions.QuizAction.QuizData;
 import WordSpire.helpers.BookConfig.LexiconEnum;
+import WordSpire.helpers.WordAudioPlayer;
 import WordSpire.relics.BuildQuizDataRequest;
 import WordSpire.relics.QuizRelic;
 import WordSpire.screens.QuizScreen;
@@ -36,6 +37,7 @@ public class CorrectAction extends AbstractGameAction {
         if (this.duration == Settings.ACTION_DUR_FASTER) {
             QuizData quizData = quizRelic.buildQuizData(BuildQuizDataRequest.Factory.fromTargetIndex(lexicon, target_id));
             logger.info("quizData = {}", quizData);
+            WordAudioPlayer.stop();
             BaseMod.openCustomScreen(QuizScreen.Enum.WORD_SCREEN, quizData.getShow(), LEXICON,
                     quizData.getCorrectOptions(), quizData.getAllOptions(), quizData.getWordUiStringsId(), true);
             tickDuration();
